@@ -1,0 +1,1005 @@
+<!DOCTYPE html>
+<html lang="hi">
+<head>
+<meta charset="utf-8">
+<title>Hospital Edit Data</title>
+<meta name="claude:search" content="Hospital income and expense edit page. Choose a start and end date, then search, filter by all, income or expense, page through entries and edit or delete any transaction.">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=DM+Sans:wght@400;500;600;700&family=Manrope:wght@600;700;800&display=swap">
+<style>
+:root{--bg:#f2f5f6;--card:#fff;--ink:#24323d;--mute:#697a83;--line:#dce5e7;--brand:#226b78;--brand2:#3d94a0;--inc:#2f8062;--incbg:#e4f2eb;--exp:#b95e54;--expbg:#faeae7;--balance:#3478a0;--th-id:#526a7c;--th-date:#3478a0;--th-type:#7457a5;--th-category:#93651c;--th-amount:#2f8062;--th-payment:#226b78;--th-remark:#a14d5b;--field:#f1f5f5;--hero:linear-gradient(135deg,#263f58 0%,#247984 100%);box-sizing:border-box;padding-top:env(safe-area-inset-top,0px);padding-bottom:env(safe-area-inset-bottom,0px)}
+@media (prefers-color-scheme:dark){:root:not([data-theme="light"]){--bg:#182226;--card:#222f34;--ink:#e2eceb;--mute:#9eafb1;--line:#35484c;--brand:#79bdc1;--brand2:#6dafb1;--inc:#81c9a1;--incbg:#263f35;--exp:#e99b8c;--expbg:#442e2d;--balance:#8ebee8;--th-id:#aab9c5;--th-date:#80bfe8;--th-type:#c1a8f0;--th-category:#e6bd70;--th-amount:#81c9a1;--th-payment:#79bdc1;--th-remark:#e99baf;--field:#1c292d;--hero:linear-gradient(135deg,#223747 0%,#275c60 100%)}}
+:root[data-theme="dark"]{--bg:#182226;--card:#222f34;--ink:#e2eceb;--mute:#9eafb1;--line:#35484c;--brand:#79bdc1;--brand2:#6dafb1;--inc:#81c9a1;--incbg:#263f35;--exp:#e99b8c;--expbg:#442e2d;--balance:#8ebee8;--th-id:#aab9c5;--th-date:#80bfe8;--th-type:#c1a8f0;--th-category:#e6bd70;--th-amount:#81c9a1;--th-payment:#79bdc1;--th-remark:#e99baf;--field:#1c292d;--hero:linear-gradient(135deg,#223747 0%,#275c60 100%)}
+*,*::before,*::after{box-sizing:inherit}
+html{scroll-padding-top:env(safe-area-inset-top,0px);scroll-behavior:smooth}
+body{margin:0;background:var(--bg);color:var(--ink);font:500 16px/1.5 "DM Sans",system-ui,sans-serif}
+header{position:sticky;top:env(safe-area-inset-top,0px);z-index:5;background:var(--hero);color:#fff;padding:14px 16px}
+header div{max-width:1100px;margin:auto;display:flex;align-items:center;gap:10px}
+header b,h2,.mcard .n,.trio b{font-family:"Manrope",system-ui,sans-serif}
+header b{font-size:19px;font-weight:800;letter-spacing:.2px}
+.hospital-mark{width:44px;height:44px;border:1px solid rgba(255,255,255,.8);border-radius:13px;background:#e8f6f7;display:grid;place-items:center;flex:none;box-shadow:0 2px 8px rgba(0,0,0,.12)}
+.hospital-mark svg{width:32px;height:32px}
+header button{margin-left:auto;width:42px;height:42px;display:grid;place-items:center;background:rgba(255,255,255,.14);color:#fff;border:0;border-radius:12px;padding:0;cursor:pointer}
+header button svg{width:21px;height:21px;stroke:currentColor;fill:none;stroke-width:1.8;stroke-linecap:round;stroke-linejoin:round}
+header button.theme-toggle svg{color:#ffd447}
+main{max-width:1100px;margin:auto;padding:16px 14px 96px;display:grid;gap:14px}
+.card{background:var(--card);border:1px solid var(--line);border-radius:20px;padding:16px;box-shadow:0 1px 2px rgba(36,65,75,.04),0 8px 24px rgba(36,65,75,.05)}
+h2{margin:0 0 12px;font-size:17px;font-weight:800}
+.months{display:grid;gap:14px}
+.mcard.now{background:var(--hero);color:#fff}
+.mcard .t{font-size:14px;opacity:.75}.mcard .n{font-size:20px;font-weight:800;margin-bottom:10px}
+.trio{display:grid;grid-template-columns:repeat(3,1fr);gap:8px}
+.trio>div{border-radius:14px;padding:10px;background:var(--field)}
+.now .trio>div{background:rgba(255,255,255,.12)}
+.trio span{display:block;font-size:15px;font-weight:600;color:var(--mute)}.now .trio span{color:rgba(255,255,255,.75)}
+.trio b{font-size:19px;font-weight:800;word-break:break-word}
+.trio .i span,.trio .i b{color:var(--inc)}.trio .e span,.trio .e b{color:var(--exp)}
+.trio>div:last-child span,.trio>div:last-child b{color:var(--balance)}
+.now .trio .i span,.now .trio .i b{color:#7ff0c6}.now .trio .e span,.now .trio .e b{color:#ffb0aa}
+.now .trio>div:last-child span,.now .trio>div:last-child b{color:#b9e3ff}
+.seg{display:grid;grid-template-columns:1fr 1fr;background:var(--field);border-radius:14px;padding:4px;gap:4px}
+.seg button{border:0;background:none;padding:11px;border-radius:11px;font:inherit;font-weight:700;color:var(--mute);cursor:pointer}
+.seg button.on.inc{background:var(--inc);color:#fff}.seg button.on.exp{background:var(--exp);color:#fff}
+.seg button:disabled{opacity:.55;cursor:not-allowed}
+form{display:grid;gap:16px;margin-top:16px}
+.grid{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:14px 16px}
+label{display:grid;gap:7px;font-size:14px;font-weight:700;color:var(--mute)}
+input,select{width:100%;font:inherit;font-weight:500;color:var(--ink);background:var(--field);border:1.5px solid transparent;border-radius:12px;padding:12px 14px;min-height:48px}
+input[type=number]{-moz-appearance:textfield;appearance:textfield}
+input[type=number]::-webkit-inner-spin-button,input[type=number]::-webkit-outer-spin-button{-webkit-appearance:none;margin:0}
+input:focus,select:focus,button:focus-visible{outline:2px solid var(--brand2);outline-offset:1px}
+.type-field,.full{grid-column:1/-1}
+.mode-field,.remark-field{grid-column:span 1}
+.hide{display:none!important}
+.save{border:0;border-radius:14px;padding:14px;font:inherit;font-weight:800;color:#fff;background:var(--exp);cursor:pointer;min-height:48px}
+.save.inc{background:var(--inc)}
+.tools{display:grid;gap:10px;margin-bottom:12px}
+.chips{display:grid;grid-template-columns:repeat(3,1fr);background:var(--field);border-radius:12px;padding:3px}
+.chips button{border:0;background:none;padding:9px;border-radius:10px;font:inherit;font-weight:700;color:var(--mute);cursor:pointer}
+.chips button.on{background:var(--hero);color:#fff}
+.sum{font-size:14px;color:var(--mute);margin:0 0 8px}
+.pill{display:inline-block;padding:3px 10px;border-radius:99px;font-size:14px;font-weight:700}
+.pill.income{background:var(--incbg);color:var(--inc)}.pill.expense{background:var(--expbg);color:var(--exp)}
+.amt.income{color:var(--inc)}.amt.expense{color:var(--exp)}.amt{font-weight:800}
+table{width:100%;border-collapse:collapse}
+th{text-align:left;font-size:14px;color:var(--mute);padding:10px;border-bottom:2px solid var(--line);white-space:nowrap}
+.th-label{display:inline-flex;align-items:center;gap:6px}
+.th-icon{width:16px;height:16px;flex:none;color:var(--brand);stroke:currentColor;fill:none;stroke-width:1.8;stroke-linecap:round;stroke-linejoin:round}
+.th-icon.currency{font-size:14px;font-weight:800;text-align:center}
+th.th-id .th-label,th.th-id .th-icon{color:var(--th-id)}
+th.th-date .th-label,th.th-date .th-icon{color:var(--th-date)}
+th.th-type .th-label,th.th-type .th-icon{color:var(--th-type)}
+th.th-category .th-label,th.th-category .th-icon{color:var(--th-category)}
+th.th-amount .th-label,th.th-amount .th-icon{color:var(--th-amount)}
+th.th-payment .th-label,th.th-payment .th-icon{color:var(--th-payment)}
+th.th-remark .th-label,th.th-remark .th-icon{color:var(--th-remark)}
+td{padding:11px 10px;border-bottom:1px solid var(--line);vertical-align:middle}
+.empty{text-align:center;color:var(--mute);padding:28px 0}
+.pager{display:flex;align-items:center;justify-content:center;flex-wrap:wrap;gap:6px;margin-top:14px}
+.pager button{border:0;background:var(--field);color:var(--ink);border-radius:11px;padding:8px 10px;font:inherit;font-weight:700;cursor:pointer;min-width:40px;min-height:42px}
+.pager button.current{background:var(--brand);color:#fff}
+.pager button:focus-visible{outline:2px solid var(--brand2);outline-offset:1px}
+.pager .ellipsis{padding:0 3px;color:var(--mute)}
+.pager button:disabled{opacity:.4;cursor:default}
+nav{position:fixed;left:0;right:0;bottom:0;z-index:6;background:var(--card);border-top:1px solid var(--line);display:flex;justify-content:space-around;padding:8px 0 calc(8px + env(safe-area-inset-bottom,0px))}
+nav a{color:var(--mute);text-decoration:none;font-size:13px;font-weight:700;padding:6px 6px;border-radius:12px}
+nav a.act{color:var(--brand)}
+nav a.add{background:var(--brand);color:#fff}
+.toast{position:fixed;left:50%;bottom:84px;transform:translateX(-50%);background:var(--ink);color:var(--bg);padding:10px 16px;border-radius:12px;font-weight:700;z-index:9}
+.tw{overflow-x:auto}
+/* report */
+.tabs{display:none;margin-left:auto;gap:6px;align-items:center}
+.tabs>a,.tabs summary{color:#fff;text-decoration:none;padding:9px 16px;border-radius:12px;font-weight:700;font-size:15px;background:rgba(255,255,255,.12)}
+.tabs>a.act,.tabs details.current>summary{background:#fff;color:#263f58}
+.tabs details,nav details{position:relative}
+.tabs summary,nav summary{list-style:none;cursor:pointer}
+.tabs summary::-webkit-details-marker,nav summary::-webkit-details-marker{display:none}
+.menu-panel{position:absolute;z-index:12;display:grid;min-width:170px;padding:6px;background:var(--card);border:1px solid var(--line);border-radius:12px;box-shadow:0 8px 24px rgba(0,0,0,.18)}
+.tabs .menu-panel{top:calc(100% + 6px);right:0}
+.menu-panel a{display:block;color:var(--ink);text-decoration:none;padding:9px 12px;border-radius:8px;font-size:14px;font-weight:700;white-space:nowrap}
+.menu-panel a:hover,.menu-panel a:focus-visible{background:var(--field)}
+nav .menu-panel{bottom:calc(100% + 10px);right:0}
+nav>a,nav>details>summary{color:var(--mute);text-decoration:none;font-size:14px;font-weight:700;padding:6px 10px;border-radius:12px;white-space:nowrap}
+nav details.current>summary{color:var(--brand)}
+header .tabs+button{margin-left:6px}
+.rtools{display:grid;gap:14px}
+.rtools .exp{display:grid;grid-template-columns:1fr 1fr;gap:10px;align-items:end}
+.dlb{border:0;border-radius:12px;padding:12px;font:inherit;font-weight:700;color:#fff;background:var(--brand);cursor:pointer;min-height:48px}
+.dlb.x{background:var(--inc)}
+.rmsg{margin:10px 0 0;color:var(--exp);font-weight:600}
+.badges{display:grid;grid-template-columns:repeat(3,1fr);gap:10px}
+.bd{padding:12px}
+.bd span{display:block;font-size:14px;color:var(--mute);font-weight:700}
+.bd b{display:block;font:800 17px/1.3 "Manrope",system-ui,sans-serif;word-break:break-word;margin-top:2px}
+.bd.i{border-top:4px solid var(--inc)}.bd.i b{color:var(--inc)}
+.bd.e{border-top:4px solid var(--exp)}.bd.e b{color:var(--exp)}
+.bd.b{border-top:4px solid var(--balance)}.bd.b b{color:var(--balance)}
+.charts{display:grid;gap:14px}
+.cwrap{display:flex;align-items:center;gap:18px;flex-wrap:wrap}
+.donut{width:160px;height:160px;flex:none}
+.leg{display:grid;gap:10px;flex:1;min-width:200px}
+.leg div{display:grid;grid-template-columns:12px 1fr auto auto;gap:8px;align-items:center}
+.leg em{font-style:normal;color:var(--mute);font-size:14px;min-width:48px;text-align:right}
+.dot{width:12px;height:12px;border-radius:50%;display:block}
+.br{margin-bottom:14px}.bt{display:flex;justify-content:space-between;gap:8px;font-weight:600;margin-bottom:5px}
+.bar{height:10px;background:var(--field);border-radius:99px;overflow:hidden}.bar i{display:block;height:100%;border-radius:99px}
+.tall{max-height:520px;overflow:auto}
+@media (max-width:719px){
+ thead{display:none}
+ table,tbody,tr,td{display:block;width:100%}
+ tr{display:grid;grid-template-columns:1fr auto;gap:2px 10px;padding:12px 4px;border-bottom:1px solid var(--line)}
+ td{border:0;padding:0}
+ td.c-id,td.c-pay,td.c-rem{font-size:14px;color:var(--mute)}
+ td.c-type{grid-column:2;grid-row:1;text-align:right}
+ td.c-cat{grid-column:1;grid-row:1;font-weight:700}
+ td.c-amt{grid-column:2;grid-row:2;text-align:right;font-size:18px}
+ td.c-date{grid-column:1;grid-row:2;color:var(--mute);font-size:14px}
+ td.c-pay{grid-column:1;grid-row:3}td.c-rem{grid-column:1;grid-row:4}
+ td.c-id{grid-column:1;grid-row:5}
+}
+@media (min-width:720px){
+ main{padding:22px 20px 40px;gap:18px}
+ .months{grid-template-columns:1fr 1fr}
+ .grid{grid-template-columns:repeat(4,minmax(0,1fr))}
+ .type-field,.mode-field{grid-column:span 1}
+ .remark-field{grid-column:span 3}
+ .full{grid-column:1/-1}
+ .tools{grid-template-columns:200px 1fr 260px}
+ nav{display:none}
+ .toast{bottom:24px}
+ header{padding:16px 24px}
+ .tabs{display:flex}
+ .rtools{grid-template-columns:200px 200px 1fr}
+ .rtools .exp{justify-self:end;min-width:340px}
+ .badges{gap:16px}.bd{padding:18px}.bd b{font-size:26px}
+ .charts{grid-template-columns:1fr 1fr}
+}
+.tools.two{grid-template-columns:1fr}
+.c-act{white-space:nowrap}.c-act button+button{margin-left:6px}
+.ebtn,.del{border:0;border-radius:9px;padding:7px 12px;font:inherit;font-size:14px;font-weight:700;cursor:pointer}
+.ebtn{background:var(--field);color:var(--brand)}.del{background:var(--expbg);color:var(--exp)}
+.ov{position:fixed;inset:0;background:rgba(10,25,30,.55);z-index:20;display:flex;align-items:center;justify-content:center;padding:14px}
+.mod{width:100%;max-width:620px;max-height:92vh;overflow:auto}
+.mgrid{display:grid;grid-template-columns:1fr 1fr;gap:14px}
+.id-field{display:grid;gap:7px;font-size:14px;font-weight:700;color:var(--mute)}
+.id-field output{display:flex;align-items:center;width:100%;min-height:48px;padding:12px 14px;border-radius:12px;background:var(--field);color:var(--ink);font-size:16px;font-weight:500;word-break:break-word}
+.mact{display:grid;grid-template-columns:1fr 1fr;gap:10px;margin-top:4px}
+.dlb.g{background:var(--field);color:var(--ink)}
+.mod form{margin-top:14px}
+@media (max-width:719px){td.c-act{grid-column:2;grid-row:3/6;text-align:right;align-self:end}.ov{align-items:flex-end;padding:0}.mod{border-radius:20px 20px 0 0;max-height:94vh}}
+@media (min-width:720px){.tools.two{grid-template-columns:1fr 260px}}
+.c-act {
+  white-space: nowrap;
+}
+
+.c-act button {
+  min-height: 34px;
+}
+
+.c-act .del {
+  margin-left: 5px;
+}
+</style>
+</head>
+<body>
+<header><div><span class="hospital-mark" aria-hidden="true"><svg viewBox="0 0 48 48"><path d="M9 42V17h30v25H9Z" fill="#fff" stroke="#286b79" stroke-width="2.5" stroke-linejoin="round"/><path d="M17 17V8h14v9" fill="#e8f6f7" stroke="#286b79" stroke-width="2.5" stroke-linejoin="round"/><path d="M22 4h4v4h4v4h-4v4h-4v-4h-4V8h4z" fill="#e25757"/><rect x="13" y="22" width="5" height="5" rx="1" fill="#6fb8c0"/><rect x="30" y="22" width="5" height="5" rx="1" fill="#6fb8c0"/><path d="M20 42V31h8v11" fill="#b9e8e7" stroke="#286b79" stroke-width="2.5" stroke-linejoin="round"/></svg></span><b>Hospital Income &amp; Expense</b><span class="tabs"><a href="index.html">Dashboard</a><details class="current"><summary>Reports</summary><div class="menu-panel"><a href="custom_summary.html#custom-summary">Custom Summary</a><a href="edit_data.html" aria-current="page">Edit Data</a></div></details><a href="settings.html">Settings</a></span><button class="theme-toggle" id="theme" type="button" aria-label="Switch to dark mode" title="Switch to dark mode"><svg aria-hidden="true" viewBox="0 0 24 24"><path d="M20.5 14.5A8.5 8.5 0 0 1 9.5 3.5 8.5 8.5 0 1 0 20.5 14.5Z"/></svg></button></div></header>
+<main>
+ <section class="card"><h2>Edit Data</h2>
+  <div class="rtools"><label>Start date<input type="date" id="from"></label><label>End date<input type="date" id="to"></label></div>
+  <p class="rmsg" id="rmsg"></p>
+ </section>
+ <section class="badges"><div class="card bd i"><span>Total Income</span><b id="rI"></b></div><div class="card bd e"><span>Total Expense</span><b id="rE"></b></div><div class="card bd b"><span>Balance</span><b id="rB"></b></div></section>
+ <section class="card"><h2>Transactions</h2>
+  <div class="tools two">
+   <input type="search" id="q" placeholder="Search ID, category, remark…" aria-label="Search">
+   <div class="chips" id="chips"><button class="on" data-f="all">All</button><button data-f="income">Income</button><button data-f="expense">Expense</button></div>
+  </div>
+  <p class="sum" id="sum"></p>
+  <div class="tw"><table><thead><tr>
+   <th class="th-id"><span class="th-label"><svg class="th-icon" aria-hidden="true" viewBox="0 0 24 24"><rect x="3" y="5" width="18" height="14" rx="2"/><path d="M7 9h4M7 13h10M7 16h6"/></svg>ID</span></th>
+   <th class="th-date"><span class="th-label"><svg class="th-icon" aria-hidden="true" viewBox="0 0 24 24"><rect x="3" y="5" width="18" height="16" rx="2"/><path d="M7 3v4M17 3v4M3 10h18"/></svg>Date</span></th>
+   <th class="th-type"><span class="th-label"><svg class="th-icon" aria-hidden="true" viewBox="0 0 24 24"><path d="M7 7h13l-3-3M17 17H4l3 3"/></svg>Type</span></th>
+   <th class="th-category"><span class="th-label"><svg class="th-icon" aria-hidden="true" viewBox="0 0 24 24"><path d="m20 13-7 7-9-9V4h7z"/><circle cx="8" cy="8" r="1"/></svg>Category</span></th>
+   <th class="th-amount"><span class="th-label"><span class="th-icon currency" aria-hidden="true">₹</span>Amount</span></th>
+   <th class="th-payment"><span class="th-label"><svg class="th-icon" aria-hidden="true" viewBox="0 0 24 24"><rect x="3" y="5" width="18" height="14" rx="2"/><path d="M3 10h18M7 15h3"/></svg>Payment</span></th>
+   <th class="th-remark"><span class="th-label"><svg class="th-icon" aria-hidden="true" viewBox="0 0 24 24"><path d="M14 3H6a2 2 0 0 0-2 2v14a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2V9z"/><path d="M14 3v6h6M8 13h8M8 17h8"/></svg>Remark</span></th>
+  <th>Action</th></tr></thead><tbody id="rows"></tbody></table></div>
+  <div class="empty hide" id="empty">Is period mein koi entry nahi mili.</div>
+  <div class="pager" id="pager" role="navigation" aria-label="Transaction pages"></div>
+ </section>
+</main>
+
+<div class="ov hide" id="ov"><div class="card mod" role="dialog" aria-modal="true" aria-label="Edit transaction">
+ <h2>Edit Transaction</h2>
+ <div class="seg"><button type="button" data-t="expense">Expense</button><button type="button" data-t="income">Income</button></div>
+ <form id="ef">
+  <div class="mgrid">
+   <div class="id-field"><span id="eIdLabel">ID</span><output id="eId" aria-labelledby="eIdLabel"></output></div>
+   <label>Date<input type="date" id="eDate" required></label>
+   <label>Amount (₹)<input type="number" id="eAmt" min="1" step="0.01" inputmode="decimal" required></label>
+   <label>Mode<select id="ePay"></select></label>
+   <label class="full" id="eExpW">Expense type<input id="eExp"></label>
+   <label class="full hide" id="eIncW">Income type<select id="eInc"><option value="">Select</option><option>Hospital_Collection</option><option>Pharmacy_Collection</option><option>Other</option></select></label>
+   <label class="full">Remark<input id="eRem" placeholder="Kis liye?"></label>
+  </div>
+  <div class="mact"><button type="button" class="dlb g" id="eCancel">Cancel</button><button class="dlb" type="submit">Save changes</button></div>
+ </form>
+</div></div>
+<nav><a href="index.html">Home</a><details class="current"><summary>Reports</summary><div class="menu-panel"><a href="custom_summary.html#custom-summary">Custom Summary</a><a href="edit_data.html" aria-current="page">Edit Data</a></div></details><a href="settings.html">Settings</a></nav>
+
+
+<script>
+// ========================================
+// API URL
+// ========================================
+
+const API_URL = "https://script.google.com/macros/s/AKfycbyN4MFJMCexqbHvU_VCyeQlFixZM6wRYa7IgJwcGEh4oFEpxzud565VxRa7sR_7IH8-RA/exec";
+let allTransactions = [];
+let currentFilter = "all";
+let currentPage = 1;
+const pageSize = 10;
+let editType = "expense";
+
+
+// ========================================
+// ELEMENTS
+// ========================================
+
+const $ = selector => document.querySelector(selector);
+
+const from = $("#from");
+const to = $("#to");
+const tbody = $("#rows");
+const modal = $("#ov");
+
+
+// ========================================
+// THEME
+// ========================================
+
+const themeButton = $("#theme");
+
+function isDarkTheme() {
+  const root = document.documentElement;
+
+  return root.dataset.theme
+    ? root.dataset.theme === "dark"
+    : matchMedia("(prefers-color-scheme:dark)").matches;
+}
+
+function updateThemeButton() {
+
+  if (!themeButton) return;
+
+  const dark = isDarkTheme();
+
+  themeButton.innerHTML = dark
+    ? '<svg aria-hidden="true" viewBox="0 0 24 24"><circle cx="12" cy="12" r="4"/><path d="M12 2v2m0 16v2M4.93 4.93l1.42 1.42m11.3 11.3 1.42 1.42M2 12h2m16 0h2M4.93 19.07l1.42-1.42m11.3-11.3 1.42-1.42"/></svg>'
+    : '<svg aria-hidden="true" viewBox="0 0 24 24"><path d="M20.5 14.5A8.5 8.5 0 0 1 9.5 3.5 8.5 8.5 0 1 0 20.5 14.5Z"/></svg>';
+
+  const label = dark ? "Switch to light mode" : "Switch to dark mode";
+
+  themeButton.setAttribute("aria-label", label);
+  themeButton.title = label;
+}
+
+themeButton.onclick = () => {
+  document.documentElement.dataset.theme =
+    isDarkTheme() ? "light" : "dark";
+
+  updateThemeButton();
+};
+
+updateThemeButton();
+
+
+// ========================================
+// DEFAULT DATE
+// ========================================
+
+const now = new Date();
+
+const today = new Date(
+  now.getTime() - now.getTimezoneOffset() * 60000
+).toISOString().slice(0, 10);
+
+if (!from.value) from.value = today.slice(0, 7) + "-01";
+if (!to.value) to.value = today;
+
+
+// ========================================
+// CURRENCY / HTML / DATE
+// ========================================
+
+function money(value) {
+  return "₹" + Number(value || 0).toLocaleString("en-IN", {
+    maximumFractionDigits: 2
+  });
+}
+
+function safe(value) {
+  return String(value ?? "").replace(/[&<>"']/g, char => ({
+    "&": "&amp;",
+    "<": "&lt;",
+    ">": "&gt;",
+    '"': "&quot;",
+    "'": "&#39;"
+  })[char]);
+}
+
+function formatDate(value) {
+
+  if (!value) return "-";
+
+  const parts = String(value).slice(0, 10).split("-");
+
+  if (parts.length !== 3) return value;
+
+  return parts[2] + "-" + parts[1] + "-" + parts[0];
+}
+
+
+// ========================================
+// JSONP API REQUEST
+// ========================================
+
+function callAPI(params) {
+
+  return new Promise((resolve, reject) => {
+
+    const callbackName =
+      "editDataCallback_" + Date.now() + "_" +
+      Math.floor(Math.random() * 100000);
+
+    const script = document.createElement("script");
+
+    const query = new URLSearchParams({
+      ...params,
+      callback: callbackName
+    });
+
+    const timer = setTimeout(() => {
+
+      cleanup();
+
+      reject(new Error("Server response timeout."));
+
+    }, 30000);
+
+    function cleanup() {
+      clearTimeout(timer);
+      delete window[callbackName];
+      script.remove();
+    }
+
+    window[callbackName] = function(response) {
+
+      cleanup();
+
+      if (response && response.success) {
+        resolve(response);
+      } else {
+        reject(new Error(
+          response?.message || "Operation failed."
+        ));
+      }
+
+    };
+
+    script.onerror = function() {
+
+      cleanup();
+
+      reject(new Error("Google Sheets connection failed."));
+
+    };
+
+    script.src = API_URL + "?" + query.toString();
+
+    document.body.appendChild(script);
+
+  });
+
+}
+
+
+// ========================================
+// LOAD DATA
+// ========================================
+
+async function loadTransactions() {
+
+  $("#rmsg").textContent = "Loading transactions...";
+
+  try {
+
+    const response = await callAPI({
+      action: "list"
+    });
+
+    allTransactions = response.data || [];
+
+    currentPage = 1;
+
+    $("#rmsg").textContent =
+      allTransactions.length + " records loaded.";
+
+    updatePage();
+
+  } catch (error) {
+
+    $("#rmsg").textContent = error.message;
+
+    console.error(error);
+
+  }
+
+}
+
+
+// ========================================
+// FILTER DATA
+// ========================================
+
+function getFilteredData() {
+
+  const startDate = from.value;
+  const endDate = to.value;
+  const search = $("#q").value.toLowerCase().trim();
+
+  return allTransactions.filter(item => {
+
+    const date = String(item.date || "").slice(0, 10);
+
+    if (startDate && date < startDate) return false;
+    if (endDate && date > endDate) return false;
+
+    const category = String(item.category || "").toLowerCase();
+
+    if (currentFilter === "income" && category !== "income") {
+      return false;
+    }
+
+    if (currentFilter === "expense" && category !== "expense") {
+      return false;
+    }
+
+    const searchable = [
+      item.id,
+      item.date,
+      item.category,
+      item.amount,
+      item.transactionType,
+      item.paymentMode,
+      item.remark
+    ].join(" ").toLowerCase();
+
+    return searchable.includes(search);
+
+  });
+
+}
+
+
+// ========================================
+// UPDATE PAGE
+// ========================================
+
+function updatePage() {
+
+  const data = getFilteredData();
+
+  updateSummary(data);
+  renderTable(data);
+
+}
+
+
+// ========================================
+// SUMMARY
+// ========================================
+
+function updateSummary(data) {
+
+  let income = 0;
+  let expense = 0;
+
+  data.forEach(item => {
+
+    const amount = Number(item.amount) || 0;
+    const type = String(item.category).toLowerCase();
+
+    if (type === "income") income += amount;
+    if (type === "expense") expense += amount;
+
+  });
+
+  $("#rI").textContent = money(income);
+  $("#rE").textContent = money(expense);
+  $("#rB").textContent = money(income - expense);
+
+  $("#sum").textContent =
+    data.length + " Records | Income: " +
+    money(income) + " | Expense: " +
+    money(expense) + " | Balance: " +
+    money(income - expense);
+
+}
+
+
+// ========================================
+// RENDER TABLE
+// ========================================
+
+function renderTable(data) {
+
+  const empty = $("#empty");
+  const pager = $("#pager");
+
+  const totalPages = Math.ceil(data.length / pageSize);
+
+  if (totalPages > 0 && currentPage > totalPages) {
+    currentPage = totalPages;
+  }
+
+  const start = (currentPage - 1) * pageSize;
+  const pageData = data.slice(start, start + pageSize);
+
+  tbody.innerHTML = "";
+
+  if (data.length === 0) {
+
+    empty.classList.remove("hide");
+    pager.innerHTML = "";
+    return;
+
+  }
+
+  empty.classList.add("hide");
+
+  pageData.forEach(item => {
+
+    const isIncome =
+      String(item.category).toLowerCase() === "income";
+
+    const tr = document.createElement("tr");
+
+    tr.innerHTML = `
+      <td class="c-id">${safe(item.id)}</td>
+
+      <td class="c-date">${formatDate(item.date)}</td>
+
+      <td class="c-type">
+        <span class="pill ${isIncome ? "income" : "expense"}">
+          ${isIncome ? "Income" : "Expense"}
+        </span>
+      </td>
+
+      <td class="c-cat">
+        ${safe(item.transactionType || "-")}
+      </td>
+
+      <td class="c-amt">
+        <span class="amt ${isIncome ? "income" : "expense"}">
+          ${isIncome ? "+" : "-"}${money(item.amount)}
+        </span>
+      </td>
+
+      <td class="c-pay">
+        ${safe(item.paymentMode || "-")}
+      </td>
+
+      <td class="c-rem">
+        ${safe(item.remark || "-")}
+      </td>
+
+      <td class="c-act">
+        <button type="button" class="ebtn"
+          data-action="edit" data-id="${safe(item.id)}">
+          Edit
+        </button>
+
+        <button type="button" class="del"
+          data-action="delete" data-id="${safe(item.id)}">
+          Delete
+        </button>
+      </td>
+    `;
+
+    tbody.appendChild(tr);
+
+  });
+
+  renderPagination(totalPages);
+
+}
+
+
+// ========================================
+// PAGINATION
+// ========================================
+
+function renderPagination(totalPages) {
+
+  const pager = $("#pager");
+
+  pager.innerHTML = "";
+
+  if (totalPages <= 1) return;
+
+  function addButton(label, page, disabled, active) {
+
+    const button = document.createElement("button");
+
+    button.type = "button";
+    button.textContent = label;
+    button.disabled = disabled;
+
+    if (active) button.classList.add("current");
+
+    button.onclick = () => {
+      currentPage = page;
+      updatePage();
+    };
+
+    pager.appendChild(button);
+
+  }
+
+  addButton(
+    "Previous",
+    currentPage - 1,
+    currentPage === 1,
+    false
+  );
+
+  for (let i = 1; i <= totalPages; i++) {
+    addButton(i, i, false, currentPage === i);
+  }
+
+  addButton(
+    "Next",
+    currentPage + 1,
+    currentPage === totalPages,
+    false
+  );
+
+}
+
+
+// ========================================
+// DATE FILTER EVENTS
+// ========================================
+
+function dateChanged() {
+
+  if (from.value && to.value && from.value > to.value) {
+
+    $("#rmsg").textContent =
+      "Start date, End date se pehle nahi ho sakti.";
+
+    return;
+  }
+
+  $("#rmsg").textContent = "";
+
+  currentPage = 1;
+  updatePage();
+
+}
+
+from.addEventListener("change", dateChanged);
+to.addEventListener("change", dateChanged);
+
+
+// ========================================
+// SEARCH
+// ========================================
+
+$("#q").addEventListener("input", () => {
+
+  currentPage = 1;
+  updatePage();
+
+});
+
+
+// ========================================
+// ALL / INCOME / EXPENSE
+// ========================================
+
+$("#chips").addEventListener("click", event => {
+
+  const button = event.target.closest("button[data-f]");
+
+  if (!button) return;
+
+  $("#chips").querySelectorAll("button").forEach(option => {
+
+    option.classList.toggle("on", option === button);
+
+    option.setAttribute(
+      "aria-pressed",
+      String(option === button)
+    );
+
+  });
+
+  currentFilter = button.dataset.f;
+
+  currentPage = 1;
+  updatePage();
+
+});
+
+
+// ========================================
+// EDIT MODAL TYPE
+// ========================================
+
+function setEditType(type) {
+
+  editType = type;
+
+  const income = type === "income";
+
+  document.querySelectorAll(".seg button[data-t]").forEach(button => {
+
+    const active = button.dataset.t === type;
+
+    button.disabled = !active;
+    button.className = active
+      ? "on " + (income ? "inc" : "exp")
+      : "";
+
+    button.setAttribute("aria-pressed", String(active));
+
+  });
+
+  $("#eExpW").classList.toggle("hide", income);
+  $("#eIncW").classList.toggle("hide", !income);
+
+  $("#eExp").required = !income;
+  $("#eInc").required = income;
+
+  $("#ePay").closest("label").classList.toggle("hide", income);
+  $("#ePay").disabled = income;
+
+  if (income) {
+    $("#ePay").value = "-";
+  }
+
+  updateEditRemarkRequirement();
+
+}
+
+
+// ========================================
+// EDIT REMARK VALIDATION
+// ========================================
+
+function updateEditRemarkRequirement() {
+
+  const otherIncome =
+    editType === "income" &&
+    $("#eInc").value === "Other";
+
+  const checkPayment =
+    editType === "expense" &&
+    $("#ePay").value === "Check_No";
+
+  $("#eRem").required = otherIncome || checkPayment;
+
+}
+
+
+// ========================================
+// OPEN EDIT MODAL
+// ========================================
+
+function openEdit(id) {
+
+  const item = allTransactions.find(
+    row => String(row.id) === String(id)
+  );
+
+  if (!item) {
+    alert("Transaction not found.");
+    return;
+  }
+
+  $("#eId").textContent = item.id;
+  $("#eDate").value = String(item.date).slice(0, 10);
+  $("#eAmt").value = item.amount;
+  $("#eRem").value = item.remark || "";
+
+  const income =
+    String(item.category).toLowerCase() === "income";
+
+  $("#eExp").value = income ? "" : item.transactionType;
+
+  $("#eInc").value = income ? item.transactionType : "";
+
+  $("#ePay").value = item.paymentMode || "UPI";
+
+  setEditType(income ? "income" : "expense");
+
+  modal.classList.remove("hide");
+
+}
+
+
+// ========================================
+// CLOSE MODAL
+// ========================================
+
+function closeEdit() {
+  modal.classList.add("hide");
+}
+
+$("#eCancel").addEventListener("click", closeEdit);
+
+modal.addEventListener("click", event => {
+  if (event.target === modal) closeEdit();
+});
+
+document.addEventListener("keydown", event => {
+  if (event.key === "Escape") closeEdit();
+});
+
+
+// ========================================
+// EDIT / DELETE TABLE ACTIONS
+// ========================================
+
+tbody.addEventListener("click", async event => {
+
+  const button = event.target.closest("button[data-action]");
+
+  if (!button) return;
+
+  const id = button.dataset.id;
+
+  if (button.dataset.action === "edit") {
+
+    openEdit(id);
+
+  }
+
+  else if (button.dataset.action === "delete") {
+
+    const confirmed = confirm(
+      "Kya aap Transaction ID " + id +
+      " ko permanently delete karna chahte hain?"
+    );
+
+    if (!confirmed) return;
+
+    button.disabled = true;
+
+    try {
+
+      const response = await callAPI({
+        action: "delete",
+        id: id
+      });
+
+      alert(response.message);
+
+      await loadTransactions();
+
+    } catch (error) {
+
+      alert("Delete failed: " + error.message);
+      button.disabled = false;
+
+    }
+
+  }
+
+});
+
+
+// ========================================
+// EDIT FORM SUBMIT
+// ========================================
+
+$("#eInc").addEventListener("change", updateEditRemarkRequirement);
+$("#ePay").addEventListener("change", updateEditRemarkRequirement);
+
+document.querySelectorAll(".seg button[data-t]").forEach(button => {
+  button.addEventListener("click", () => {
+    setEditType(button.dataset.t);
+  });
+});
+
+$("#ef").addEventListener("submit", async event => {
+
+  event.preventDefault();
+
+  const button = $("#ef button[type='submit']");
+
+  const transactionType =
+    editType === "income"
+      ? $("#eInc").value
+      : $("#eExp").value.trim();
+
+  const params = {
+
+    action: "update",
+
+    id: $("#eId").textContent.trim(),
+
+    date: $("#eDate").value,
+
+    type: editType === "income" ? "Income" : "Expense",
+
+    amount: $("#eAmt").value,
+
+    transactionType: transactionType,
+
+    paymentMode: editType === "income"
+      ? "-"
+      : $("#ePay").value,
+
+    remark: $("#eRem").value.trim()
+
+  };
+
+  if (!transactionType) {
+    alert("Transaction Type select/enter karein.");
+    return;
+  }
+
+  if (!$("#ef").reportValidity()) return;
+
+  button.disabled = true;
+  button.textContent = "Updating...";
+
+  try {
+
+    const response = await callAPI(params);
+
+    alert(response.message);
+
+    closeEdit();
+
+    await loadTransactions();
+
+  } catch (error) {
+
+    alert("Update failed: " + error.message);
+
+  } finally {
+
+    button.disabled = false;
+    button.textContent = "Save changes";
+
+  }
+
+});
+
+
+// ========================================
+// INITIALIZE PAYMENT MODE
+// ========================================
+
+$("#ePay").innerHTML = `
+  <option value="UPI">UPI</option>
+  <option value="Cash">Cash</option>
+  <option value="Net-Banking">Net-Banking</option>
+  <option value="Check_No">Check_No</option>
+`;
+
+
+// ========================================
+// INITIAL LOAD
+// ========================================
+
+setEditType("expense");
+loadTransactions();
+
+</script>
+
+</body>
+</html>
