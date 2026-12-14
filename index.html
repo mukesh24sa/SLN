@@ -197,7 +197,7 @@ header .tabs+button{margin-left:6px}
     <label>Amount (₹)<input type="number" id="amount" min="1" step="0.01" inputmode="decimal" placeholder="Amount" required></label>
     <label class="type-field" id="expenseTypeW">Expense type<input id="expenseType" placeholder="Enter expense type" required></label>
     <label class="type-field hide" id="incomeTypeW">Income type<select id="incomeType"><option value="">Select</option><option>Hospital_Collection</option><option>Pharmacy_Collection</option><option>Other</option></select></label>
-    <label class="mode-field" id="payW">Mode<select id="pay"><option>UPI</option><option>Cash</option><option>Net-Banking</option><option>Check_No</option></select></label>
+    <label class="mode-field" id="payW">Payment mode<select id="pay" required><option>UPI</option><option>Cash</option><option>Net-Banking</option><option>Check_No</option></select></label>
     <label class="remark-field">Remark<input id="remark" placeholder="Kis liye?"></label>
    </div>
    <button class="save" id="saveBtn">Save Expense</button>
@@ -316,9 +316,6 @@ document.querySelectorAll(".seg button").forEach(btn => {
     document.getElementById("incomeTypeW")
       .classList.toggle("hide", currentType !== "income");
 
-    document.getElementById("payW")
-      .classList.toggle("hide", currentType !== "expense");
-
     document.getElementById("expenseType").required =
       currentType === "expense";
 
@@ -348,9 +345,7 @@ form.addEventListener("submit", function(e) {
     ? document.getElementById("expenseType").value.trim()
     : document.getElementById("incomeType").value.trim();
 
-  const paymentMode = currentType === "expense"
-    ? document.getElementById("pay").value
-    : "-";
+  const paymentMode = document.getElementById("pay").value;
 
   const remark = document.getElementById("remark").value.trim();
 
